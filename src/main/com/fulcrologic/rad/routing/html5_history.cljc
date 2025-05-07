@@ -218,11 +218,13 @@
 (defn apply-route!
   "Apply the given route and params to the URL and routing system. `saved-route` is in the format of
    the return value of `url->route`. Returns true if it is able to route there."
-  [app {:keys [route params] :as saved-route}]
+  [app {:keys [route params resolved-components] :as saved-route}]
   (if-let [target (dr/resolve-target app route)]
     (let [app-root        (app/root-class app)
-          raw-path        (binding [rc/*query-state* (app/current-state app)]
-                            (dr/resolve-path app-root target params))
+          raw-path        (if resolved-components
+                            (dr/resolve-path resolved-components params)
+                            (binding [rc/*query-state* (app/current-state app)]
+                              (dr/resolve-path app-root target params)))
           embedded-params (reduce
                             (fn [m [raw resolved]]
                               (if (keyword? raw)
@@ -231,7 +233,7 @@
                             {}
                             (mapv vector raw-path route))
           params          (merge embedded-params params)]
-      (routing/route-to! app target params)
+      (routing/route-to! app target params resolved-components)
       true)
     (do
       (log/error "Saved route did not resolve to a UI target" saved-route)

@@ -61,7 +61,11 @@
                                                        (history/push-route! app path route-params))))))
   ([app-or-component RouteTarget route-params]
    (route-to! app-or-component {:target       RouteTarget
-                                :route-params route-params})))
+                                :route-params route-params}))
+  ([app-or-component RouteTarget route-params resolved-components]
+   (route-to! app-or-component {:target              RouteTarget
+                                :route-params        route-params
+                                :resolved-components resolved-components})))
 
 (defn back!
   "Attempt to navigate back to the last point in history. Returns true if there is history support, false if
